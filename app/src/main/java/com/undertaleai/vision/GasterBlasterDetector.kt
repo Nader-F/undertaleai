@@ -57,7 +57,7 @@ class GasterBlasterDetector {
                 val cx = bbox.centerX
                 val cy = bbox.centerY
                 val rayAngle = findRayAngle(bright, w, h, bbox)
-                val confidence = (cluster.size.coerceAtMost(2000f) / 2000f)
+                val confidence = (cluster.size.coerceAtMost(2000).toFloat() / 2000f)
                 blasters.add(Blaster(cx, cy, bbox.width.toFloat(), bbox.height.toFloat(), rayAngle, confidence))
             }
         }

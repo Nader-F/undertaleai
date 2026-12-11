@@ -59,6 +59,7 @@ class ScreenCaptureService : Service() {
     }
 
     private var projection: MediaProjection? = null
+    private var projectionCallback: MediaProjection.Callback? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -100,11 +101,14 @@ class ScreenCaptureService : Service() {
         startForeground(ONGOING_NOTIFICATION_ID, buildNotification())
 
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        projection = mpm.getMediaProjection(resultCode, data).also { p ->
-            p.registerCallback(object : MediaProjection.Callback() {
-                override fun onStop() { onCaptureStopped() }
-            }, handler)
+        val mp = mpm.getMediaProjection(resultCode, data)
+        if (mp == null) { stopSelf(); return }
+        val callback = object : MediaProjection.Callback() {
+            override fun onStop() { onCaptureStopped() }
         }
+        projectionCallback = callback
+        mp.registerCallback(callback, handler)
+        projection = mp
 
         val width = resources.displayMetrics.widthPixels
         val height = resources.displayMetrics.heightPixels
@@ -180,14 +184,16 @@ class ScreenCaptureService : Service() {
     private fun onCaptureStopped() {
         listeners.forEach { it.onCaptureStopped() }
         cleanup()
-        stopForeground()
+        stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     private fun cleanup() {
         virtualDisplay?.release(); virtualDisplay = null
         imageReader?.close(); imageReader = null
-        projection?.unregisterCallback()
+        val cb = projectionCallback
+        if (cb != null) projection?.unregisterCallback(cb)
+        projectionCallback = null
         projection = null
     }
 

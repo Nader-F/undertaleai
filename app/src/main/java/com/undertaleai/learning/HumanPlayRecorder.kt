@@ -124,7 +124,7 @@ class HumanPlayRecorder {
                 predictionConfidence = s.predictionConfidence,
                 dangerCount = s.dangers.size,
                 nearestDangerDist = if (s.dangers.isEmpty()) -1.0f else s.dangers.minOfOrNull {
-                    kotlin.math.hypot((it[0] - hx).toDouble(), (it[1] - hy).toDouble()).toFloat()
+                    kotlin.math.hypot((it[0] - s.hx).toDouble(), (it[1] - s.hy).toDouble()).toFloat()
                 } ?: -1.0f
             )
         }

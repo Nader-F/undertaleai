@@ -264,7 +264,7 @@ class ReinforcementPreparation {
 
     /** Devuelve el patrón más frecuente (o null si no hay). */
     val mostFrequentPattern: Pair<String, Int>? get() =
-        attackPatterns.maxByOrNull { it.value }
+        attackPatterns.maxByOrNull { it.value }?.let { it.key to it.value }
 
     /** Limpia los patrones de ataque registrados. */
     fun clearAttackPatterns() {

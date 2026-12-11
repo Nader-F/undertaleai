@@ -111,7 +111,7 @@ class UaiEncoder {
 
     private fun s16(v: Float): Int {
         var i = Math.round(v)
-        i = i.coerceIn(-32768f, 32767f)
+        i = i.coerceIn(-32768, 32767)
         return i.toInt() and 0xFFFF
     }
 }

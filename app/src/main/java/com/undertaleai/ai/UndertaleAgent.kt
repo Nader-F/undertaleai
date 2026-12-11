@@ -1,5 +1,6 @@
 package com.undertaleai.ai
 
+import com.undertaleai.ai.DeterministicController.Decision
 import com.undertaleai.capture.CaptureFrame
 import com.undertaleai.capture.UaiCaptureProcessor
 import com.undertaleai.control.GameController
