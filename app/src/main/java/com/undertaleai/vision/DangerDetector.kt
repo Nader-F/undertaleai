@@ -110,8 +110,8 @@ class DangerDetector(
         tracker.update(rawDangers, timestampNs)
 
         // 5. Construir resultado
-        val trackedDangers = tracker.getActiveObjects()
-        val allDangers = tracker.getActiveDangers()
+        val trackedDangers = tracker.activeObjects
+        val allDangers = tracker.activeDangers
 
         return TrackedDangerFrame(
             heart = heart,
