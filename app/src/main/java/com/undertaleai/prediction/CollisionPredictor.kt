@@ -4,6 +4,7 @@ import com.undertaleai.core.telemetry.UaiHazard
 import com.undertaleai.vision.Danger
 import com.undertaleai.vision.HeartMode
 import com.undertaleai.vision.tracking.TrackedObject
+import kotlin.jvm.JvmName
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -77,6 +78,7 @@ class CollisionPredictor {
     }
 
     /** Predicciones para peligros visuales (Danger) sin velocidad conocida. */
+    @JvmName("threatsFromDangers")
     fun threats(
         dangers: List<Danger>,
         hx: Float, hy: Float, hvx: Float = 0f, hvy: Float = 0f
@@ -86,6 +88,7 @@ class CollisionPredictor {
             .sortedByDescending { it.urgency }
 
     /** Predicciones para objetos rastreados (con velocidad del tracker). */
+    @JvmName("threatsFromTracked")
     fun threats(
         trackedObjects: List<TrackedObject>,
         hx: Float, hy: Float, hvx: Float = 0f, hvy: Float = 0f
@@ -104,6 +107,7 @@ class CollisionPredictor {
     /**
      * Predicción combinada: usa objetos rastreados si están disponibles, sino peligros visuales.
      */
+    @JvmName("threatsCombined")
     fun threats(
         trackedObjects: List<TrackedObject>,
         dangers: List<Danger>,

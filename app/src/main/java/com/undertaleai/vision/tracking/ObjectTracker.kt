@@ -152,12 +152,6 @@ class ObjectTracker(
         trackedObjects.putAll(updated)
     }
 
-    /** Obtiene peligros activos como lista de [Danger]. */
-    fun getActiveDangers(): List<Danger> = activeDangers
-
-    /** Obtiene objetos activos como lista de [TrackedObject]. */
-    fun getActiveObjects(): List<TrackedObject> = activeObjects
-
     /** Limpia todo el estado del tracker. */
     fun reset() {
         trackedObjects.clear()
