@@ -1,0 +1,18 @@
+# Build outputs (regenerables en CI)
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Local Android SDK location (machine-specific)
+local.properties
+
+# IDE / misc
+*.iml
+.idea/
+.DS_Store
+local.properties
