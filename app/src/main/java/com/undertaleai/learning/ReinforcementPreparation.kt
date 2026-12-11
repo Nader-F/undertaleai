@@ -27,7 +27,7 @@ import kotlin.math.min
  */
 class ReinforcementPreparation {
 
-    enum class Action(val id: Int, val name: String) {
+    enum class Action(val id: Int, val actionName: String) {
         NONE(0, "NONE"), UP(1, "UP"), DOWN(2, "DOWN"), LEFT(3, "LEFT"), RIGHT(4, "RIGHT")
     }
 
