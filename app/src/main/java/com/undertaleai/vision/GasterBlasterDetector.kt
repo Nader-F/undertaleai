@@ -73,7 +73,10 @@ class GasterBlasterDetector {
         )
         var bestAngle = 0f
         var bestCount = 0
-        for ((angle, (dx, dy)) in directions) {
+        for (direction in directions) {
+            val angle = direction.first
+            val dx = direction.second.first
+            val dy = direction.second.second
             var count = 0
             var sx = bbox.left; var sy = bbox.top
             if (dx > 0) sx = bbox.right else if (dx < 0) sx = bbox.left

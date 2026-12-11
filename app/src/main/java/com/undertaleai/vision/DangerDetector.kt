@@ -3,6 +3,21 @@ package com.undertaleai.vision
 import android.graphics.Bitmap
 import com.undertaleai.vision.tracking.ObjectTracker
 
+/** Tipo de peligro visual detectado. */
+enum class DangerType { BONE, BLASTER, OTHER }
+
+/**
+ * Peligro visual plano (posición + tipo + confianza).
+ * Definido en Fase 5: se usaba en todo el proyecto pero nunca se había definido
+ * (el código nunca había sido compilado).
+ */
+data class Danger(
+    val x: Float,
+    val y: Float,
+    val type: DangerType,
+    val confidence: Float
+)
+
 /**
  * Parámetros calibrables para cada detector visual.
  *

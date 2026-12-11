@@ -151,9 +151,9 @@ class ScreenCaptureService : Service() {
                     buffer.get(tmp, 0, rowBytes)
                     for (x in 0 until w) {
                         val i = x * pixelStride
-                        val r = tmp[i] and 0xFF
-                        val g = tmp[i + 1] and 0xFF
-                        val b = tmp[i + 2] and 0xFF
+                        val r = tmp[i].toInt() and 0xFF
+                        val g = tmp[i + 1].toInt() and 0xFF
+                        val b = tmp[i + 2].toInt() and 0xFF
                         pixels[y * w + x] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
                     }
                 }

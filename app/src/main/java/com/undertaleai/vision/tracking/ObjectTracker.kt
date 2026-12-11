@@ -55,9 +55,9 @@ class ObjectTracker(
     /** Distancia máxima (píxeles) para asociar una detección con un objeto existente. */
     private val associationDistance: Float = 40f,
     /** Máximo de fotogramas que un objeto puede estar ausente antes de eliminarse. */
-    private val maxMissingFrames: Int = 5,
+    var maxMissingFrames: Int = 5,
     /** Distancia máxima para considerar que dos detecciones son el mismo objeto */
-    private val maxAssociationDistance: Float = 40f
+    var maxAssociationDistance: Float = 40f
 ) {
 
     private var nextId = 0
