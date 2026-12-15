@@ -19,35 +19,56 @@
 | 5 | Crear docs/FASE4_INFORME.md | Informe de la Fase 4 con archivos creados, modificados, errores, pruebas, bloqueos. | Media | ✓ Hecho |
 | 6 | Actualizar docs/ESTADO.md | Reflejar el estado post-Fase 4. | Media | ✓ Hecho |
 
-## Tareas Pendientes (Fase 5 — Integración y Pruebas Reales)
+## Fase 5 — Compilación externa y primera APK (COMPLETADA)
+
+| # | Tarea | Descripción | Prioridad | Estado |
+|---|---|---|---|---|
+| 1 | Configurar compilación externa | GitHub Actions, AGP 8.11.1, Gradle 8.13, JDK 21, SDK 36 | Alta | ✓ Hecho |
+| 2 | Corregir errores de compilación Kotlin | Definir `Danger`/`DangerType`, `@JvmName`, `MediaProjection` callback, etc. | Alta | ✓ Hecho (5 commits) |
+| 3 | Ejecutar tests JUnit + sintéticas en CI | `./gradlew testDebugUnitTest assembleDebug` + 5 scripts Python | Alta | ✓ 2/2 JUnit + 150/150 sintéticas PASS |
+| 4 | Verificar APK (apksigner, aapt badging) | Firma v2, targetSdk 36, permisos correctos | Alta | ✓ Verificado en CI |
+| 5 | Documentar Fase 5 | `docs/FASE5_INFORME.md`, `docs/FASE5_TESTS.md` | Media | ✓ Hecho |
+| 6 | **Tablet intacta** | Sin JDK/SDK/Gradle/paquetes en la tablet | Absoluta | ✓ Cumplido |
+
+## Tareas Pendientes (Fase 6 — Integración en dispositivo real)
 
 | # | Tarea | Descripción | Prioridad | Bloqueado por |
 |---|---|---|---|---|
-| 1 | Compilar APK | Instalar JDK 17/21, Android SDK platform 36, build-tools, Gradle. Ejecutar `./gradlew assembleDebug`. | Alta | Espacio (3.9 GB libres, 92% usado), autorización para instalar herramientas |
-| 2 | Instalar APK en dispositivo | Samsung Galaxy Tab A9+, Android 16. | Alta | Compilación exitosa |
-| 3 | Probar MediaProjection | Verificar captura real en tiempo real (≥15 FPS, latencia ≤100 ms). | Alta | APK instalada + permiso del usuario |
-| 4 | Probar AccessibilityService | Verificar que gestos llegan a Undertale. | Alta | APK instalada + permiso de accesibilidad |
-| 5 | Calibrar visión | Ajustar umbrales de corazón, arena, huesos, blasters con capturas reales. | Media | Capturas reales disponibles |
-| 6 | Calibrar cruceta táctil | Ajustar dpadCenterX/Y, dpadRadius en GameController. | Media | Capturas reales disponibles |
-| 7 | Ejecutar tests Kotlin JUnit | Crc16Test, UaiDecoderTest. | Media | JDK instalado |
-| 8 | Validar ObjectTracker con capturas reales | Verificar IDs estables y velocidad en Undertale real. | Media | Capturas reales disponibles |
+| 1 | Instalar APK en tablet | `adb install artifacts/app-debug.apk` en Galaxy Tab A9+ (SM-X210, Android 16) | Alta | Autorización explícita del usuario para instalar APK |
+| 2 | Conceder permiso MediaProjection | Diálogo del sistema al iniciar captura | Alta | APK instalada |
+| 3 | Conceder permiso AccessibilityService | Ajustes → Accesibilidad → Undertale AI → ON | Alta | APK instalada |
+| 4 | Probar MediaProjection | Verificar captura real en tiempo real (≥15 FPS, latencia ≤100 ms) | Alta | Permisos concedidos |
+| 5 | Probar AccessibilityService | Verificar que `dispatchGesture` llega a Undertale y mueve el corazón | Alta | Permisos concedidos |
+| 6 | Calibrar visión | Ajustar umbrales de corazón, arena, huesos, blasters con capturas reales | Media | Capturas reales disponibles |
+| 7 | Calibrar cruceta táctil | Ajustar `dpadCenterX/Y`, `dpadRadius` en GameController | Media | Capturas reales disponibles |
+| 8 | Validar ObjectTracker | Verificar IDs estables y velocidad en Undertale real | Media | Capturas reales disponibles |
+| 9 | Ciclo completo | Captura → visión → tracking → predicción → decisión → control → siguiente frame | Alta | 4–8 completados |
+| 10 | Métricas de rendimiento | FPS, latencia decisión, RAM/CPU, temperatura, frames perdidos | Media | Ciclo completo funcional |
 
-## Tareas Pendientes (Fase 6 — Entrenamiento y Aprendizaje)
+## Tareas Pendientes (Fase 7 — Entrenamiento y Aprendizaje)
 
 | # | Tarea | Descripción | Prioridad | Bloqueado por |
 |---|---|---|---|---|
-| 1 | Entrenar modelo de refuerzo | Usar ReinforcementPreparation con datos reales. Solo tras verificar observación y control. | Baja | Fase 5 completada |
-| 2 | Implementar aprendizaje por imitación | Usar HumanPlayRecorder con demostraciones humanas. | Baja | Fase 5 completada |
+| 1 | Entrenar modelo de refuerzo | Usar ReinforcementPreparation con datos reales. Solo tras verificar observación y control. | Baja | Fase 6 completada |
+| 2 | Implementar aprendizaje por imitación | Usar HumanPlayRecorder con demostraciones humanas. | Baja | Fase 6 completada |
 | 3 | Comparar versiones de modelo | Guardar checkpoints, versionado, recuperación. | Baja | Entrenamiento inicial |
 
 ## Limitaciones Conocidas del Proyecto
 
-1. **No se puede compilar**: Sin JDK, Android SDK, Gradle. Espacio limitado.
-2. **No se puede probar en dispositivo**: Sin APK instalada.
-3. **Protocolo UAI no integrado**: Requiere modificación de copia de game.droid (fuera de alcance actual).
-4. **Detección visual no calibrada**: Umbrales son aproximados, requieren capturas reales.
-5. **~2,8 GB libres (95% usado, verificado con `df` en Fase 4)**: Espacio limitado para instalar herramientas de compilación.
+1. **Protocolo UAI no integrado**: Requiere modificación de copia de game.droid (fuera de alcance actual).
+2. **Detección visual no calibrada**: Umbrales son aproximados, requieren capturas reales (Fase 6).
+3. **BoneDetector**: Cuadrados blancos grandes (>30px) son falsos positivos (no hay filtro de delgadez).
+4. **GasterBlasterDetector**: Rayo largo diluye fill ratio, puede no detectarse (umbral 0.3).
+5. **ReinforcementPreparation.kt línea 236**: NO es un bug. Verificado byte a byte en Fase 4: en disco es `patternDescription.lowercase()` (correcto). `[redacted]` era el sanitizador de salida del harness; los docs anteriores lo diagnosticaron mal (corregidos).
+6. **Tablet intacta**: ~2,8 GB libres (sin cambios desde el inicio; nada instalado).
 
 ## Siguiente Paso Concreto (Inmediato)
 
-Fase 4 cerrada (150/150 sintéticas PASS; ver `docs/FASE4_INFORME.md`). Siguiente paso: **Fase 5**, que requiere autorización expresa para instalar JDK 17/21 + Android SDK 36 + Gradle, compilar `./gradlew assembleDebug`, ejecutar JUnit y probar en dispositivo (MediaProjection, AccessibilityService, calibraciones). No instalar nada sin esa autorización.
+**Fase 5 completada** (150/150 sintéticas PASS + 2/2 JUnit PASS en CI; APK generado y verificado; ver `docs/FASE5_INFORME.md` y `docs/FASE5_TESTS.md`).
+
+**Próximo: Fase 6** — Integración en dispositivo real. Requiere autorización explícita del usuario para:
+1. Instalar `artifacts/app-debug.apk` en la Galaxy Tab A9+ (SM-X210, Android 16)
+2. Conceder permisos MediaProjection y AccessibilityService
+3. Ejecutar pruebas progresivas de captura, visión, predicción, control y ciclo completo
+
+No instalar nada ni conceder permisos sin esa autorización.

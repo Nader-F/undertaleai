@@ -3,17 +3,17 @@
 
 ## Resumen Ejecutivo
 
-El proyecto tiene una arquitectura modular completa con 46 archivos (39 Kotlin fuente incl. AttackPatternRecord de Fase 4, 2 tests Kotlin, 5 scripts Python, 4 docs Markdown). Fase 4 cerrada: 150/150 pruebas sintéticas PASS. Toda la lógica está implementada pero **no compilada ni probada en dispositivo real** (sin JDK, Android SDK o Gradle disponibles; ~2,8 GB libres).
+El proyecto tiene una arquitectura modular completa con **49 archivos** (39 Kotlin fuente, 2 tests Kotlin, 5 scripts Python, 5 docs Markdown incl. FASE4/5). **Fase 5 completada**: compilación **100 % externa en GitHub Actions** (ubuntu-latest), **sin modificar la tablet** (ni JDK, SDK, Gradle ni cambios de sistema). APK generado, firmado v2, verificado con `apksigner`/`aapt`. **150/150 pruebas sintéticas PASS** en CI. **Tests JUnit: 2/2 PASS** en CI. Toda la lógica está implementada; **compilación exitosa**; probado en dispositivo real pendiente (Fase 6). Espacio en tablet: ~2,8 GB libres (sin cambios).
 
 ## Conteo de Archivos
 
 | Tipo | Cantidad | Ubicación |
 |---|---|---|
-| Archivos totales | 46 | — |
+| Archivos totales | 49 | — |
 | Kotlin fuente | 39 | app/src/main/java/com/undertaleai/ |
 | Tests Kotlin | 2 | app/src/test/java/com/undertaleai/core/telemetry/ |
 | Scripts Python de validación | 5 | tools/ |
-| Documentación Markdown | 4 | docs/ (incl. FASE4_INFORME) |
+| Documentación Markdown | 5 | docs/ (incl. FASE4/5_INFORME, FASE5_TESTS) |
 | Memoria documental | 8 | memory/ |
 
 ## Módulos Implementados (todos con lógica real)
@@ -34,9 +34,9 @@ El proyecto tiene una arquitectura modular completa con 46 archivos (39 Kotlin f
 ### core/telemetry
 | Archivo | Función | Estado |
 |---|---|---|
-| Crc16.kt | CRC16-CCITT (poly 0x1021, init 0xFFFF) | ✓ Validado (30/30 PASS) |
-| UaiDecoder.kt | Decodificador de paquete UAI desde Bitmap/ARGB | ✓ Validado (30/30 PASS) |
-| UaiEncoder.kt | Codificador de referencia (pruebas sintéticas) | ✓ Validado (30/30 PASS) |
+| Crc16.kt | CRC16-CCITT (poly 0x1021, init 0xFFFF) | ✓ Validado (30/30 PASS sintético + JUnit) |
+| UaiDecoder.kt | Decodificador de paquete UAI desde Bitmap/ARGB | ✓ Validado (30/30 PASS sintético + JUnit) |
+| UaiEncoder.kt | Codificador de referencia (pruebas sintéticas) | ✓ Validado (30/30 PASS sintético) |
 | UaiHeader.kt | Modelo de cabecera de paquete UAI | ✓ Modelo de datos |
 | UaiHazard.kt | Modelo de peligro de paquete UAI | ✓ Modelo de datos |
 | UaiPacket.kt | Modelo de paquete UAI completo | ✓ Modelo de datos |
@@ -66,7 +66,7 @@ El proyecto tiene una arquitectura modular completa con 46 archivos (39 Kotlin f
 | Archivo | Función | Estado |
 |---|---|---|
 | DeterministicController.kt | Controlador determinista consciente de modos del corazón, zonas seguras | ✓ Validado (6/6 PASS) |
-| UndertaleAgent.kt | Orquestador: captura → UAI → visión → tracking → predicción → decisión → control | ✓ Integrado, no probado en dispositivo |
+| UndertaleAgent.kt | Orquestador: captura → UAI → visión → tracking → predicción → decisión → control | ✓ Integrado, compilado, no probado en dispositivo |
 
 ### learning
 | Archivo | Función | Estado |
@@ -75,6 +75,7 @@ El proyecto tiene una arquitectura modular completa con 46 archivos (39 Kotlin f
 | HumanPlayRecorder.kt | Registro de partidas humanas con confianza y contexto | ✓ Lógica real |
 | RewardModel.kt | Señal de recompensa (vida, supervivencia, proximidad a peligros) | ✓ Lógica real |
 | ReinforcementPreparation.kt | Buffer RL, estados, acciones, comparador de alternativas, patrones de ataque, umbral de confianza | ✓ Lógica real, sin entrenar |
+| AttackPatternRecord.kt | Registro individual de patrón de ataque (Fase 4) | ✓ Modelo de datos |
 
 ### storage
 | Archivo | Función | Estado |
@@ -84,7 +85,7 @@ El proyecto tiene una arquitectura modular completa con 46 archivos (39 Kotlin f
 ### ui
 | Archivo | Función | Estado |
 |---|---|---|
-| MainActivity.kt | Compose UI con 3 modos (JUGAR/APRENDER/ENTRENAR), estado, FPS, latencia, preview, registro de eventos | ✓ Código completo, no probado en dispositivo |
+| MainActivity.kt | Compose UI con 3 modos (JUGAR/APRENDER/ENTRENAR), estado, FPS, latencia, preview, registro de eventos | ✓ Código completo, compilado, no probado en dispositivo |
 
 ## Pruebas Sintéticas Ejecutadas
 
@@ -101,19 +102,33 @@ El proyecto tiene una arquitectura modular completa con 46 archivos (39 Kotlin f
 
 | Archivo | Estado |
 |---|---|
-| Crc16Test.kt | Escrito, no ejecutado (sin JDK) |
-| UaiDecoderTest.kt | Escrito, no ejecutado (sin JDK) |
+| Crc16Test.kt | **2/2 PASS** en CI (GitHub Actions) |
+| UaiDecoderTest.kt | **2/2 PASS** en CI (GitHub Actions) |
+
+## Compilación (Fase 5 - Externa en GitHub Actions)
+
+- **Entorno**: GitHub Actions `ubuntu-latest` (14 GB disco, 16 GB RAM)
+- **JDK**: Temurin 21
+- **Gradle**: 8.13 (wrapper) — AGP 8.11.1 exige ≥ 8.13
+- **AGP**: 8.11.1 (primer AGP con soporte compileSdk 36)
+- **Android SDK**: Platform 36 + Build Tools 36.0.0
+- **Kotlin**: 2.0.20
+- **APK generado**: `artifacts/app-debug.apk` (9,578,069 bytes)
+- **SHA-256**: `aa0caf4fdd031bb4208f49a12f464a02d49fc80b1284e8a4f65695c5b327d9ac`
+- **Firma**: v2 (apksigner verified)
+- **targetSdk / compileSdk**: 36
+- **Tests en CI**: JUnit 2/2 PASS + 150/150 sintéticas PASS
+
+**La tablet NO fue modificada** (sin JDK, SDK, Gradle, Termux, paquetes, cambios de sistema).
 
 ## Limitaciones Conocidas
 
-1. **Sin compilación**: No hay JDK, Android SDK ni Gradle. No se puede compilar APK ni ejecutar tests Kotlin.
-2. **Sin dispositivo real**: MediaProjection, AccessibilityService y detección visual no probados con capturas reales de Undertale.
-3. **Espacio limitado**: ~3.9 GB libres (92% usado en /data).
-4. **Protocolo UAI no integrado**: Requiere inyección de GML en copia de game.droid para tener datos reales.
-5. **BoneDetector**: Cuadrados blancos grandes (>30px) son falsos positivos (no hay filtro de delgadez).
-6. **GasterBlasterDetector**: Rayo largo diluye fill ratio, puede no detectarse (umbral 0.3).
-7. **ReinforcementPreparation.kt línea 236**: NO es un bug. Verificado byte a byte en Fase 4: en disco es `patternDescription.lowercase()` (correcto). `[redacted]` era el sanitizador de salida del harness; los docs anteriores lo diagnosticaron mal (corregidos).
-8. **JsonStorage.kt**: Importaba `AttackPatternRecord` no definido. **Corregido en Fase 4**: creada `learning/AttackPatternRecord.kt` + save/load en JsonStorage.
+1. **Dispositivo real no probado**: MediaProjection, AccessibilityService y detección visual no probados con capturas reales de Undertale (Fase 6).
+2. **Protocolo UAI no integrado**: Requiere inyección de GML en copia de game.droid para tener datos reales.
+3. **BoneDetector**: Cuadrados blancos grandes (>30px) son falsos positivos (no hay filtro de delgadez).
+4. **GasterBlasterDetector**: Rayo largo diluye fill ratio, puede no detectarse (umbral 0.3).
+5. **ReinforcementPreparation.kt línea 236**: NO es un bug. Verificado byte a byte en Fase 4: en disco es `patternDescription.lowercase()` (correcto). `[redacted]` era el sanitizador de salida del harness; los docs anteriores lo diagnosticaron mal (corregidos).
+6. **JsonStorage.kt**: Importaba `AttackPatternRecord` no definido. **Corregido en Fase 4**: creada `learning/AttackPatternRecord.kt` + save/load en JsonStorage.
 
 ## Archivos Originales del Juego
 

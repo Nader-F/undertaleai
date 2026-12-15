@@ -125,3 +125,54 @@ Sistema persistente de experiencias, registro de estados/movimientos/peligros/de
 
 ### Estado
 ✓ Completado (código). 150/150 sintéticas PASS. Sin compilación (sin JDK/SDK; ~2,8 GB libres).
+
+## Fase 5 — Compilación externa en GitHub Actions y primera APK verificada
+
+### Objetivo
+Compilar UndertaleAI **fuera de la tablet** (regla absoluta: tablet no se modifica), generar APK válido, ejecutar tests unitarios y sintéticas en CI, documentar todo.
+
+### Entorno de compilación
+- **GitHub Actions** `ubuntu-latest` (14 GB disco, 16 GB RAM, aarch64 nativo para aapt2/D8)
+- JDK: Temurin 21
+- Gradle: 8.13 (wrapper) — AGP 8.11.1 exige ≥ 8.13
+- AGP: 8.11.1 (primer AGP con soporte compileSdk 36)
+- Android SDK: Platform 36 + Build Tools 36.0.0 (instalado por `sdkmanager` en CI)
+- Kotlin: 2.0.20
+
+### Archivos Creados/Modificados para compilar
+- `build.gradle.kts` (raíz): AGP 8.5.2 → **8.11.1**
+- `.github/workflows/build.yml` (nuevo): workflow CI completo
+- `.gitignore` (nuevo): excluye outputs, `.gradle`, `local.properties`, etc.
+- Correcciones de código Kotlin (nunca compilado antes) en 5 commits incrementales:
+  1. `0b852cb`: definir `Danger`/`DangerType`, `var` en tracker, `findRayAngle`, `Byte.toInt`, `it.value`
+  2. `7d750d8`: `MediaProjection` callback nullable-safe, `coerceIn` Int, `cluster.size.toFloat()`, `s.hx/s.hy`, `Pair` explícito, import `Decision`
+  3. `737cdd3`: `Action.name` → `actionName` (colisión con `Enum.name`)
+  4. `2a739fd`: `@JvmName` en 3 sobrecargas `threats`, eliminar getters redundantes
+  5. `a896ddc`: `DangerDetector` usa propiedades `activeObjects`/`activeDangers`
+- **Total**: 10 archivos modificados, ~70 líneas cambiadas. Sin cambios de lógica.
+
+### Resultado de compilación
+| Métrica | Valor |
+|---|---|
+| APK | `artifacts/app-debug.apk` (9,578,069 bytes) |
+| SHA-256 | `aa0caf4fdd031bb4208f49a12f464a02d49fc80b1284e8a4f65695c5b327d9ac` |
+| Firma | v2 (apksigner verified) |
+| targetSdk / compileSdk | 36 |
+| minSdk | 26 |
+| JUnit tests | **2/2 PASS** (`Crc16Test`, `UaiDecoderTest`) |
+| Sintéticas Python | **150/150 PASS** (en CI) |
+| Run CI final | `48796187008` (2m 5s) |
+| Repo | https://github.com/Nader-F/undertaleai (privado) |
+
+### Verificación del APK (en CI)
+- `apksigner verify --verbose` → ✅ Verified using v2 scheme
+- `aapt dump badging` → package=com.undertaleai, versionCode=1, compileSdk=36, targetSdk=36, permisos correctos
+
+### Reglas cumplidas
+- **Tablet intacta**: cero instalaciones, cero cambios de sistema, cero paquetes.
+- Compilación 100 % externa en la nube.
+- No se modificó el APK original de Undertale.
+- No se afirmaron funciones reales no probadas en dispositivo.
+
+### Estado
+✓ **Completado**. APK compilado, firmado, verificado. Tests pasando. Documentación creada (`FASE5_INFORME.md`, `FASE5_TESTS.md`). Próximo: Fase 6 (integración en dispositivo real, autorización independiente).
