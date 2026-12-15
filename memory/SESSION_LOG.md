@@ -101,3 +101,21 @@ La tablet no se ha modificado en nada durante toda la Fase 5.
 - **Nada instalado en la tablet** (por orden expresa en esta tarea). La validación en
   dispositivo (que el servicio conecta y los swipes llegan) queda para la instalación
   manual autorizada de la Fase 6.
+
+---
+
+## Compatibilidad Undertale → Android 16 (auditoría + parche sobre copia, SIN instalar)
+
+- Causa exacta del rechazo: `targetSdkVersion 23` < suelo de Android 15/16 (mínimo 24,
+  `INSTALL_FAILED_DEPRECATED_SDK_VERSION`). Descartado el problema de arquitectura: la tablet
+  declara abilist `arm64-v8a,armeabi-v7a,armeabi` (ejecuta 32-bit nativo) y ambas `.so`
+  (`libyoyo`, `libopenal`, ELF32-ARM) tienen align 4096 = página del dispositivo.
+- Solución aplicada sobre COPIA (original en Descargas intacto, hash `c4d9b659…` pre/post):
+  parche binario de 1 entero en el manifiesto compilado (`targetSdkVersion 23→24`, offset 2712),
+  ZIP reescrito conservando todo lo demás byte a byte y re-firma local v1+v2.
+- Resultado: `artifacts/Undertale-target24.apk` (131,350,777 bytes,
+  SHA-256 `c45a1019a3e97d300cab4384c205e68ad278e91099eef063e7d7c4a21d86cc90`).
+  Badging idéntico salvo la línea de targetSdk; entradas iguales salvo manifiesto y META-INF.
+- **No instalado en la tablet por restricción de la tarea.** Instalable en principio según el
+  análisis estático; el arranque real del runner de 2013 queda pendiente de la instalación
+  manual autorizada. Detalle completo en `docs/UNDERTALE_APK_AUDITORIA.md`.
