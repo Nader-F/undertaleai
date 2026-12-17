@@ -10,6 +10,7 @@ import com.undertaleai.vision.ArenaDetector
 import com.undertaleai.vision.BoneDetector
 import com.undertaleai.vision.GasterBlasterDetector
 import com.undertaleai.vision.HeartModeDetector
+import com.undertaleai.vision.DangerDetector
 import com.undertaleai.vision.tracking.ObjectTracker
 
 /**
