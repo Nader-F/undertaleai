@@ -32,9 +32,9 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" "cmake;3.22.1"
 
-      - name: Generate Gradle wrapper (8.5 per project config)
+      - name: Make gradlew executable
         working-directory: UndertaleAITablet
-        run: gradle wrapper --gradle-version 8.5 --distribution-type bin
+        run: chmod +x gradlew
 
       - name: assembleDebug (UndertaleAITablet)
         working-directory: UndertaleAITablet
