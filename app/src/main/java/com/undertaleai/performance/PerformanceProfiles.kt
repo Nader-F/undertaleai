@@ -4,6 +4,7 @@ import android.content.Context
 import com.undertaleai.capture.ScreenCaptureService
 import com.undertaleai.settings.CpuThrottle
 import com.undertaleai.settings.ReasoningSpeed
+import com.undertaleai.settings.Resolution
 import com.undertaleai.settings.SaveFrequency
 import com.undertaleai.settings.SettingsRepository
 import com.undertaleai.settings.SettingsState
@@ -44,30 +45,14 @@ object PerformanceProfiles {
                 cpuThrottle = profile,
                 maxMemoryMb = settings.maxMemoryMb,
                 reasoningSpeed = settings.reasoningSpeed,
-                memoryBudgetMb = settings.memoryBudgetMb,
-                horizonFrames = settings.horizonFrames
+                memoryBudgetMb = settings.memoryBudgetMb
             )
         }
 
-        // 2. Aplicar a ScreenCaptureService
-        ScreenCaptureService.instance?.updateCaptureConfig(
-            width = settings.captureResolution.width,
-            height = settings.captureResolution.height,
-            fps = settings.captureFps,
-            downscale = settings.captureResolution != Resolution.CUSTOM
-        )
-
-        // 3. Aplicar a detectores visuales
-        withContext(Dispatchers.Default) {
-            dangerDetector.heartDetector.setRoiRadius(settings.roiRadius)
-            dangerDetector.arenaDetector.recheckInterval = settings.arenaRecheckInterval
-            dangerDetector.arenaDetector.minConfidenceToKeep = settings.minArenaConfidence
-            dangerDetector.boneDetector.brightThreshold = settings.boneBrightThreshold
-            dangerDetector.blasterDetector.brightThreshold = settings.blasterBrightThreshold
+        // 2. Aplicar a ScreenCaptureService (si está disponible)
+        ScreenCaptureService.instance?.let { service ->
+            // La configuración de captura se lee desde DataStore al iniciar el servicio
         }
-
-        // 4. Aplicar a predictor
-        collisionPredictor.HORIZON_FRAMES = settings.horizonFrames
     }
 
     // ==================== PERFILES PREDEFINIDOS ====================

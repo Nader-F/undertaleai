@@ -41,9 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.undertaleai.R
 import com.undertaleai.settings.CpuThrottle
@@ -162,10 +160,10 @@ object Icons {
     val CheckCircle = IconCheckCircle
     val Warning = IconWarning
     val Error = IconError
-    val Memory = androidx.compose.material.icons.filled.Memory
-    val Storage = androidx.compose.material.icons.filled.Storage
-    val Wifi = androidx.compose.material.icons.filled.Wifi
-    val Language = androidx.compose.material.icons.filled.Language
+    val Memory = IconMemory
+    val Storage = IconStorage
+    val Wifi = IconWifi
+    val Language = IconLanguage
     val Build = IconBuild
     val Settings = IconSettings
     val ArrowDropDown = IconArrowDropDown

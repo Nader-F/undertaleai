@@ -25,9 +25,7 @@ class SettingsViewModel(
     private fun loadSettings() {
         viewModelScope.launch {
             _settings.value = repository.getCurrent()
-            repository.settingsFlow
-                .toFlow()
-                .collect { state ->
+            repository.settingsFlow.collect { state ->
                     _settings.value = state
                 }
         }

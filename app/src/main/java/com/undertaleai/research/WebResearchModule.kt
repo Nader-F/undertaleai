@@ -1,6 +1,15 @@
 package com.undertaleai.research
 
 import android.content.Context
+import com.undertaleai.game.AttackPattern
+import com.undertaleai.game.ControlConfig
+import com.undertaleai.game.ControlScheme
+import com.undertaleai.game.DangerType
+import com.undertaleai.game.DetectionConfig
+import com.undertaleai.game.DetectionMethod
+import com.undertaleai.game.GameProfile
+import com.undertaleai.game.Objective
+import com.undertaleai.game.ObjectiveType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
