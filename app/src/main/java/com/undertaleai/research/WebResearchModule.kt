@@ -116,7 +116,7 @@ class WebResearchModule @Suppress("UNUSED_PARAMETER") constructor(
     }
 
     /** Consulta conocimiento estructurado sobre un juego. */
-    fun queryKnowledge(gameId: String, question: String): KnowledgeAnswer {
+    suspend fun queryKnowledge(gameId: String, question: String): KnowledgeAnswer {
         val entries = storage.loadEntriesByGame(gameId)
         val sources = storage.loadSourcesByGame(gameId)
 
@@ -140,7 +140,7 @@ class WebResearchModule @Suppress("UNUSED_PARAMETER") constructor(
     }
 
     /** Lista todas las fuentes utilizadas para un juego. */
-    fun getSources(gameId: String): List<ResearchSource> {
+    suspend fun getSources(gameId: String): List<ResearchSource> {
         return storage.loadSourcesByGame(gameId)
     }
 

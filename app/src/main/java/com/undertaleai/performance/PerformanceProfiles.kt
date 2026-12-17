@@ -38,20 +38,35 @@ object PerformanceProfiles {
 
         // 1. Actualizar configuración en DataStore
         repository.update { state ->
-            state.copy(
+            SettingsState(
                 captureFps = settings.captureFps,
                 captureResolution = settings.captureResolution,
                 imageQuality = settings.imageQuality,
                 cpuThrottle = profile,
                 maxMemoryMb = settings.maxMemoryMb,
                 reasoningSpeed = settings.reasoningSpeed,
-                memoryBudgetMb = settings.memoryBudgetMb
+                memoryBudgetMb = settings.memoryBudgetMb,
+                selectedGameId = state.selectedGameId,
+                gameProfile = state.gameProfile,
+                detectionMethod = state.detectionMethod,
+                controlScheme = state.controlScheme,
+                autoLearning = state.autoLearning,
+                persistentMemory = state.persistentMemory,
+                saveFrequency = state.saveFrequency,
+                experienceRetentionDays = state.experienceRetentionDays,
+                webResearchEnabled = state.webResearchEnabled,
+                dataLimitMbPerDay = state.dataLimitMbPerDay,
+                allowedDomains = state.allowedDomains,
+                wifiOnly = state.wifiOnly,
+                grantedPermissions = state.grantedPermissions,
+                showFpsOverlay = state.showFpsOverlay,
+                showLatencyOverlay = state.showLatencyOverlay,
+                logLevel = state.logLevel,
+                moduleStatus = state.moduleStatus,
+                activeModel = state.activeModel,
+                contextSize = state.contextSize,
+                horizonFrames = state.horizonFrames
             )
-        }
-
-        // 2. Aplicar a ScreenCaptureService (si está disponible)
-        ScreenCaptureService.instance?.let { service ->
-            // La configuración de captura se lee desde DataStore al iniciar el servicio
         }
     }
 
@@ -77,11 +92,11 @@ object PerformanceProfiles {
     val POWER_SAVE_PROFILE = ProfileConfig(
         captureFps = 15,
         captureResolution = Resolution.HD720,
-        imageQuality = 50,
+        imageQuality = 60,
         maxMemoryMb = 256,
         reasoningSpeed = ReasoningSpeed.FAST,
         memoryBudgetMb = 128,
-        horizonFrames = 20,
+        horizonFrames = 15,
         roiRadius = 80,
         arenaRecheckInterval = 60,
         minArenaConfidence = 0.4f,
@@ -98,7 +113,7 @@ object PerformanceProfiles {
         maxMemoryMb = 512,
         reasoningSpeed = ReasoningSpeed.BALANCED,
         memoryBudgetMb = 256,
-        horizonFrames = 40,
+        horizonFrames = 30,
         roiRadius = 120,
         arenaRecheckInterval = 30,
         minArenaConfidence = 0.3f,

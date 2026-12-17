@@ -5,12 +5,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.preferencesKey
 import androidx.datastore.preferences.core.toMutablePreferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 
 /**
  * Repositorio de configuración usando DataStore (Preferences Proto).
@@ -19,7 +21,7 @@ import kotlinx.coroutines.flow.map
 class SettingsRepository @Suppress("UNUSED_PARAMETER") constructor(
     private val context: Context
 ) {
-    private val SETTINGS_KEY = "undertaleai_settings_json"
+    private val SETTINGS_KEY = "undertaleai_settings_key"
 
     private val dataStore: DataStore<androidx.datastore.preferences.core.Preferences> =
         context.preferencesDataStore(name = "undertaleai_settings")
@@ -39,6 +41,7 @@ class SettingsRepository @Suppress("UNUSED_PARAMETER") constructor(
             val current = prefsToState(prefs)
             val updated = current.block()
             stateToPrefs(updated, prefs.toMutablePreferences())
+            prefs
         }
     }
 
@@ -46,6 +49,7 @@ class SettingsRepository @Suppress("UNUSED_PARAMETER") constructor(
     suspend fun reset() {
         dataStore.updateData { prefs ->
             stateToPrefs(SettingsState.DEFAULT, prefs.toMutablePreferences())
+            prefs
         }
     }
 
@@ -61,6 +65,7 @@ class SettingsRepository @Suppress("UNUSED_PARAMETER") constructor(
             val imported = Json.decodeFromString<SettingsState>(json)
             dataStore.updateData { prefs ->
                 stateToPrefs(imported, prefs.toMutablePreferences())
+                prefs
             }
         } catch (e: Exception) {
             throw IllegalArgumentException("JSON de configuración inválido", e)
