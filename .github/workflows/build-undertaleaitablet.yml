@@ -36,6 +36,10 @@ jobs:
         working-directory: UndertaleAITablet
         run: chmod +x gradlew
 
+      - name: Create local.properties
+        working-directory: UndertaleAITablet
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
       - name: assembleDebug (UndertaleAITablet)
         working-directory: UndertaleAITablet
         run: ./gradlew :app:assembleDebug
