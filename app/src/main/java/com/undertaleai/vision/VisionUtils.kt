@@ -19,6 +19,7 @@ object VisionUtils {
     /**
      * Expande un cluster de píxeles conectados (8-conectividad) desde (sx, sy).
      * Devuelve todos los píxeles del cluster y los marca como visitados.
+     * Versión para BooleanArray (compatibilidad).
      */
     fun floodFill(
         bright: BooleanArray, visited: BooleanArray, w: Int, h: Int, sx: Int, sy: Int
@@ -37,6 +38,38 @@ object VisionUtils {
                     val idx = ny * w + nx
                     if (!visited[idx] && bright[idx]) {
                         visited[idx] = true
+                        stack.add(intArrayOf(nx, ny))
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /**
+     * Expande un cluster de píxeles conectados (8-conectividad) desde (sx, sy).
+     * Versión optimizada para IntArray (0/1) con límites de región.
+     * Evita asignaciones de arrays temporales.
+     */
+    fun floodFillInt(
+        bright: IntArray, visited: IntArray, w: Int, h: Int,
+        sx: Int, sy: Int,
+        minX: Int, maxX: Int, minY: Int, maxY: Int
+    ): List<IntArray> {
+        val result = ArrayList<IntArray>()
+        val stack = ArrayList<IntArray>()
+        stack.add(intArrayOf(sx, sy))
+        visited[sy * w + sx] = 1
+        while (stack.isNotEmpty()) {
+            val p = stack.removeAt(stack.lastIndex)
+            val cx = p[0]; val cy = p[1]
+            result.add(p)
+            for (dy in -1..1) for (dx in -1..1) {
+                val nx = cx + dx; val ny = cy + dy
+                if (nx in minX until maxX && ny in minY until maxY) {
+                    val idx = ny * w + nx
+                    if (visited[idx] == 0 && bright[idx] == 1) {
+                        visited[idx] = 1
                         stack.add(intArrayOf(nx, ny))
                     }
                 }

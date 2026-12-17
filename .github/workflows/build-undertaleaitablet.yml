@@ -6,7 +6,7 @@ name: build-undertaleaitablet
 on:
   push:
     paths:
-      - 'UndertaleAITablet/**'
+      - 'UndertaleAI/UndertaleAITablet/**'
       - '.github/workflows/build-undertaleaitablet.yml'
   workflow_dispatch:
 
@@ -38,23 +38,23 @@ jobs:
           gradle-version: '8.5'
 
       - name: Generate Gradle wrapper
-        working-directory: UndertaleAITablet
+        working-directory: UndertaleAI/UndertaleAITablet
         run: gradle wrapper --gradle-version 8.5 --distribution-type bin
 
       - name: Make gradlew executable
-        working-directory: UndertaleAITablet
+        working-directory: UndertaleAI/UndertaleAITablet
         run: chmod +x gradlew
 
       - name: Create local.properties
-        working-directory: UndertaleAITablet
+        working-directory: UndertaleAI/UndertaleAITablet
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: assembleDebug (UndertaleAITablet)
-        working-directory: UndertaleAITablet
+        working-directory: UndertaleAI/UndertaleAITablet
         run: ./gradlew :app:assembleDebug
 
       - name: Verify APK (apksigner + badging)
-        working-directory: UndertaleAITablet
+        working-directory: UndertaleAI/UndertaleAITablet
         run: |
           ls -lh app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
@@ -64,4 +64,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: undertaleaitablet-debug-apk
-          path: UndertaleAITablet/app/build/outputs/apk/debug/app-debug.apk
+          path: UndertaleAI/UndertaleAITablet/app/build/outputs/apk/debug/app-debug.apk

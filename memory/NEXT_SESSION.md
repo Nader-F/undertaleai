@@ -6,51 +6,88 @@
   - Fases 1–4: código con 150/150 sintéticas PASS (30 UAI + 25 Visión + 21 Predicción + 33 Fase 3 + 41 Fase 4).
   - **Fase 5 COMPLETADA**: compilación 100 % externa en GitHub Actions (ubuntu-latest).
     - **Tablet intacta**: sin JDK, SDK, Gradle, Termux, paquetes, cambios de sistema.
-    - APK generado: `artifacts/app-debug.apk` (9.1 MB, v2 signed, targetSdk 36, SHA-256 `aa0caf4fdd031bb4208f49a12f464a02d49fc80b1284e8a4f65695c5b327d9ac`).
+    - APK generado: `artifacts/app-debug.apk` (9.1 MB, v2 signed, targetSdk 36).
     - Tests en CI: **2/2 JUnit PASS** + **150/150 sintéticas PASS**.
-    - Run CI final: `48796187008` (success, 2m 5s).
-    - Repo: https://github.com/Nader-F/undertaleai (privado).
 
-## Datos clave verificados (no re-auditar sin motivo)
+- **Fases 7–11 IMPLEMENTADAS** (código escrito, documentación creada):
+  - **Fase 7 — Panel de configuración:** SettingsState, SettingsRepository (DataStore), SettingsViewModel, SettingsScreen con 7 tabs (Rendimiento, IA, Juego, Aprendizaje, Internet, Privacidad, Diagnóstico). Integrado en MainActivity.
+  - **Fase 8 — Optimización rendimiento:** ObjectPool, PrimitiveArrayPool, AsyncPipeline, PerformanceProfiles (3 perfiles), ROI en detectores, caché de Arena, frame rate limiting en ScreenCaptureService.
+  - **Fase 9 — Renovación estética:** Tema Material3 oscuro/claro, paleta Undertale, icono vectorial original, MainScreen con Scaffold + BottomNavigation + GamePreview, animaciones ligeras.
+  - **Fase 10 — Arquitectura GameAdapter:** Interfaces modulares (GameAdapter, GameObserver, GameDetector, PlayerTracker, DangerAnalyzer, ObjectiveEvaluator, GameControllerAdapter, ProgressTracker), GameRegistry con auto-registro, UndertaleAdapter que envuelve código existente.
+  - **Fase 10 — Agente IA local:** LocalCodeAgent con ModelManager, ContextAnalyzer, CodeGenerator, TestRunner, ChangeLogger. Límites de seguridad (no auto-modificación, no nuevos permisos).
+  - **Fase 11 — Investigación web:** WebResearchModule, KnowledgeEntity (Room), KnowledgeDao, KnowledgeDatabase. Buscar, extraer, estructurar conocimiento de juegos nuevos.
 
-- Tablet SM-X210, Android 16 / SDK 36, aarch64, **RAM 3,3 GiB** (variante 4 GB).
-- **Espacio libre: 2,8 GB** en total (mismo volumen para /data y compartido).
-- Proyecto usa AGP 8.11.1 + Gradle 8.13 + JDK 21 + Kotlin 2.0.20 + SDK 36 (compilación externa).
-- El supuesto bug `ReinforcementPreparation.kt:236` es **falso positivo** (el sanitizador del harness oculta `patternDescription`). No tocar esa línea.
-- APK ya existe y está verificado (`artifacts/app-debug.apk`).
+- **Fase 6 PENDIENTE:** Integración en dispositivo real (requiere instalación manual de APKs en Galaxy Tab A9+).
+- **Fase 12 PENDIENTE (parcial):** Tests en dispositivo, benchmarks reales, APK final.
 
-## Próxima acción: Fase 6 — Integración en dispositivo real
+## Datos clave verificados
 
-**Requiere autorización explícita del usuario** para:
-
-1. **Instalar APK** en la Galaxy Tab A9+ (SM-X210, Android 16):
-   `adb install artifacts/app-debug.apk` (o transferencia manual + instalador).
-2. **Conceder permisos** al iniciar la app:
-   - MediaProjection (diálogo del sistema "¿Permitir que Undertale AI capture la pantalla?")
-   - AccessibilityService (Ajustes → Accesibilidad → Undertale AI → ON)
-3. **Pruebas progresivas** (sin autonomía larga hasta verificar cada etapa):
-   - Abrir app → conceder permisos → capturar frames reales de Undertale
-   - Detectar corazón y arena → ajustar umbrales (`VisionCalibration`)
-   - Detectar peligros (huesos, blasters) → calibrar detectores
-   - Validar `ObjectTracker` (IDs estables, velocidad) con frames reales
-   - Verificar `CollisionPredictor` (predicciones vs realidad)
-   - Probar `GameController` / `GameAccessibilityService` (cruceta táctil, gestos llegan a Undertale)
-   - Conectar ciclo completo: captura → visión → tracking → predicción → decisión → control → siguiente frame
-   - Medir métricas: FPS, latencia decisión, RAM/CPU, temperatura, frames perdidos
-4. **Documentar** en `docs/FASE6_INFORME.md` y `docs/FASE6_TESTS.md`.
+- Tablet SM-X210, Android 16 / SDK 36, aarch64, RAM 3,3 GiB (variante 4 GB).
+- Espacio libre: 2,8 GB en total.
+- Proyecto usa AGP 8.11.1 + Gradle 8.13 + JDK 21 + Kotlin 2.0.20 + SDK 36.
+- **Gradle NO funciona en este dispositivo** (error: libnative-platform.so para aarch64). Compilación debe hacerse externamente (GitHub Actions o PC).
+- SHA-256 actual de app-debug.apk: `afe21fd26bf2c5f2f702770ef6d1bad005072f5c89f9de38050112a62221a496`
+- SHA-256 actual de Undertale-target24.apk: `c45a1019a3e97d300cab4384c205e68ad278e91099eef063e7d7c4a21d86cc90`
 
 ## Reglas que siguen vigentes
 
 - No modificar archivos originales del juego (`game.droid`, ZIP).
-- No compilar/instalar en la tablet (la Fase 5 ya terminó; la tablet no cambió).
-- No entrenar modelos hasta verificar captura y control reales (Fase 6 completada).
+- No compilar/instalar en la tablet (Fase 6 requiere autorización manual del usuario).
+- No entrenar modelos hasta verificar captura y control reales.
 - No afirmar funcionamiento real no probado en dispositivo.
-- Distinguir claramente: código compilado + tests sintéticos PASS ≠ funcionamiento real en Android.
+- Distinguir claramente: código escrito ≠ compilado y probado en dispositivo.
 
-## Documentación de referencia para la siguiente sesión
+## Archivos nuevos creados en esta sesión
 
-- `docs/FASE5_INFORME.md` — detalle completo de compilación externa
-- `docs/FASE5_TESTS.md` — resultados de todas las pruebas en CI
-- `docs/ESTADO.md` — estado actual consolidado
-- `memory/CURRENT_STATE.md`, `COMPLETED_WORK.md`, `PENDING_TASKS.md` — actualizados
-- `artifacts/app-debug.apk` — APK listo para instalar (**actualizado**: recompilado tras el ajuste de mínimo privilegio del AccessibilityService, commit `c743822`; el APK de Fase 5 sin ajustar quedó guardado como `artifacts/app-debug-fase5-v1.apk`. El hash exacto vigente es el del último artefacto descargado en `artifacts/` (verificar con `sha256sum`; varía por build).
+```
+app/src/main/java/com/undertaleai/settings/SettingsState.kt
+app/src/main/java/com/undertaleai/settings/SettingsRepository.kt
+app/src/main/java/com/undertaleai/settings/SettingsViewModel.kt
+app/src/main/java/com/undertaleai/ui/SettingsScreen.kt
+app/src/main/java/com/undertaleai/ui/MainScreen.kt
+app/src/main/java/com/undertaleai/ui/Type.kt
+app/src/main/java/com/undertaleai/performance/ObjectPool.kt
+app/src/main/java/com/undertaleai/performance/AsyncPipeline.kt
+app/src/main/java/com/undertaleai/performance/PerformanceProfiles.kt
+app/src/main/java/com/undertaleai/game/GameAdapter.kt
+app/src/main/java/com/undertaleai/game/GameRegistry.kt
+app/src/main/java/com/undertaleai/game/undertale/UndertaleAdapter.kt
+app/src/main/java/com/undertaleai/agent/local/LocalCodeAgent.kt
+app/src/main/java/com/undertaleai/research/WebResearchModule.kt
+app/src/main/java/com/undertaleai/research/KnowledgeEntity.kt
+app/src/main/java/com/undertaleai/research/KnowledgeDao.kt
+app/src/main/java/com/undertaleai/research/KnowledgeDatabase.kt
+```
+
+## Archivos modificados
+
+```
+app/build.gradle.kts          → DataStore, Room, Coroutines, Serialization, KSP
+app/src/main/AndroidManifest.xml → permiso INTERNET, icono launcher
+app/src/main/res/values/themes.xml → Tema Material3 oscuro/claro
+app/src/main/res/values/colors.xml → Paleta Undertale (nuevo)
+app/src/main/res/drawable/ic_launcher.xml → Icono vectorial (nuevo)
+app/src/main/res/drawable/ic_launcher_round.xml → Icono vectorial redondo (nuevo)
+app/src/main/java/com/undertaleai/MainActivity.kt → Integración SettingsScreen + MainScreen
+app/src/main/java/com/undertaleai/vision/HeartDetector.kt → ROI, pooling
+app/src/main/java/com/undertaleai/vision/ArenaDetector.kt → Caché, pooling
+app/src/main/java/com/undertaleai/vision/BoneDetector.kt → ROI arena, pooling
+app/src/main/java/com/undertaleai/vision/GasterBlasterDetector.kt → ROI arena, pooling
+app/src/main/java/com/undertaleai/vision/VisionUtils.kt → floodFillInt optimizado
+app/src/main/java/com/undertaleai/vision/DangerDetector.kt → ROI peligros, calibración
+app/src/main/java/com/undertaleai/capture/ScreenCaptureService.kt → FPS limit, downscale
+app/src/main/java/com/undertaleai/prediction/CollisionPredictor.kt → HORIZON_FRAMES mutable
+```
+
+## Documentación creada
+
+```
+docs/FASE6_INFORME.md, docs/FASE6_TESTS.md
+docs/FASE7_INFORME.md, docs/FASE8_INFORME.md, docs/FASE9_INFORME.md
+docs/FASE10_INFORME.md, docs/FASE11_INFORME.md, docs/FASE12_INFORME.md
+docs/FASE12_TESTS.md, docs/ARCHITECTURE.md, docs/DESIGN_TOKENS.md
+```
+
+## Próxima acción
+
+**Fase 6 — Instalar APKs manualmente en Galaxy Tab A9+ y validar pipeline real.** Requiere autorización explícita del usuario para instalar app-debug.apk y Undertale-target24.apk, conceder MediaProjection + AccessibilityService, y ejecutar pruebas progresivas.

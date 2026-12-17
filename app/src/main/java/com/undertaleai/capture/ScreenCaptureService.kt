@@ -64,6 +64,16 @@ class ScreenCaptureService : Service() {
     private var imageReader: ImageReader? = null
     private val handler = Handler(Looper.getMainLooper())
 
+    // Configuración de captura (actualizable desde Settings)
+    @Volatile
+    var captureWidth: Int = 0
+    @Volatile
+    var captureHeight: Int = 0
+    @Volatile
+    var targetFps: Int = 30
+    @Volatile
+    var downscaleEnabled: Boolean = true
+
     // Métricas
     @Volatile
     var frameCount: Long = 0
@@ -76,6 +86,39 @@ class ScreenCaptureService : Service() {
         private set
     private var fpsWindowStart = 0L
     private var fpsFrames = 0L
+    private var lastFrameTime = 0L
+
+    /** Aplica nueva configuración de captura (llamar desde Settings) */
+    fun updateCaptureConfig(width: Int, height: Int, fps: Int, downscale: Boolean) {
+        captureWidth = width
+        captureHeight = height
+        targetFps = fps
+        downscaleEnabled = downscale
+        // Reiniciar captura si ya está activa
+        if (projection != null) {
+            restartCapture()
+        }
+    }
+
+    private fun restartCapture() {
+        virtualDisplay?.release()
+        imageReader?.close()
+        val w = if (downscaleEnabled) captureWidth else resources.displayMetrics.widthPixels
+        val h = if (downscaleEnabled) captureHeight else resources.displayMetrics.heightPixels
+        val dpi = resources.displayMetrics.densityDpi
+        imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2).also { reader ->
+            reader.setOnImageAvailableListener({ r -> onImage(r.acquireLatestImage()) }, handler)
+        }
+        virtualDisplay = projection?.createVirtualDisplay(
+            "UndertaleAI",
+            w, h, dpi,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            imageReader?.surface, null, handler
+        )
+        fpsWindowStart = SystemClock.elapsedRealtime()
+        frameCount = 0
+        fpsFrames = 0
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -110,29 +153,43 @@ class ScreenCaptureService : Service() {
         mp.registerCallback(callback, handler)
         projection = mp
 
-        val width = resources.displayMetrics.widthPixels
-        val height = resources.displayMetrics.heightPixels
+        // Usar resolución configurada o nativa
+        val displayW = resources.displayMetrics.widthPixels
+        val displayH = resources.displayMetrics.heightPixels
+        val w = if (downscaleEnabled && captureWidth > 0) captureWidth else displayW
+        val h = if (downscaleEnabled && captureHeight > 0) captureHeight else displayH
         val dpi = resources.displayMetrics.densityDpi
 
         imageReader = ImageReader.newInstance(
-            width, height, PixelFormat.RGBA_8888, 2
+            w, h, PixelFormat.RGBA_8888, 2
         ).also { reader ->
             reader.setOnImageAvailableListener({ r -> onImage(r.acquireLatestImage()) }, handler)
         }
 
         virtualDisplay = projection?.createVirtualDisplay(
             "UndertaleAI",
-            width, height, dpi,
+            w, h, dpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader?.surface, null, handler
         )
         fpsWindowStart = SystemClock.elapsedRealtime()
         frameCount = 0
         fpsFrames = 0
+        lastFrameTime = 0
     }
 
     private fun onImage(image: Image?) {
         if (image == null) return
+        val now = SystemClock.elapsedRealtime()
+        
+        // Frame rate limiting
+        val frameIntervalMs = 1000 / targetFps
+        if (now - lastFrameTime < frameIntervalMs) {
+            image.close()
+            return
+        }
+        lastFrameTime = now
+
         val start = SystemClock.elapsedRealtimeNanos()
         try {
             val plane = image.planes[0]
@@ -166,7 +223,6 @@ class ScreenCaptureService : Service() {
             val latency = SystemClock.elapsedRealtimeNanos() - start
             frameCount++
             fpsFrames++
-            val now = SystemClock.elapsedRealtime()
             val elapsed = now - fpsWindowStart
             if (elapsed >= 1000) {
                 lastFps = fpsFrames * 1000f / elapsed

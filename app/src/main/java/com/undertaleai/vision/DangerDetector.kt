@@ -23,6 +23,13 @@ data class Danger(
  *
  * Permite ajustar los umbrales tras verificar con capturas reales del juego,
  * sin modificar el código de los detectores.
+ *
+ * Parámetros añadidos para perfiles de rendimiento:
+ *  - roiRadius: radio de búsqueda ROI para corazón
+ *  - arenaRecheckInterval: frames entre re-detecciones de arena
+ *  - minArenaConfidence: confidence mínimo para mantener arena en caché
+ *  - detectionTileSize: tamaño de tile para detección por tiles
+ *  - experienceBatchSize: batch size para escritura de experiencias
  */
 data class VisionCalibration(
     val heartRedMin: Int = 180,
@@ -37,7 +44,13 @@ data class VisionCalibration(
     val blasterBrightThreshold: Int = 180,
     val blasterMinArea: Int = 200,
     val trackerMaxDistance: Float = 40f,
-    val trackerMaxMissingFrames: Int = 5
+    val trackerMaxMissingFrames: Int = 5,
+    // Performance profile params
+    val roiRadius: Int = 120,
+    val arenaRecheckInterval: Int = 30,
+    val minArenaConfidence: Float = 0.3f,
+    val detectionTileSize: Int = 32,
+    val experienceBatchSize: Int = 50
 )
 
 /**
@@ -70,12 +83,12 @@ data class TrackedDangerFrame(
  * entre frames usando ObjectTracker, y devuelve un TrackedDangerFrame.
  */
 class DangerDetector(
-    private val heartDetector: HeartDetector = HeartDetector(),
-    private val arenaDetector: ArenaDetector = ArenaDetector(),
-    private val boneDetector: BoneDetector = BoneDetector(),
-    private val blasterDetector: GasterBlasterDetector = GasterBlasterDetector(),
-    private val modeDetector: HeartModeDetector = HeartModeDetector(),
-    private val tracker: ObjectTracker = ObjectTracker(),
+    val heartDetector: HeartDetector = HeartDetector(),
+    val arenaDetector: ArenaDetector = ArenaDetector(),
+    val boneDetector: BoneDetector = BoneDetector(),
+    val blasterDetector: GasterBlasterDetector = GasterBlasterDetector(),
+    val modeDetector: HeartModeDetector = HeartModeDetector(),
+    val tracker: ObjectTracker = ObjectTracker(),
     private var calibration: VisionCalibration = VisionCalibration()
 ) {
 
@@ -90,14 +103,14 @@ class DangerDetector(
     ): TrackedDangerFrame {
         frameNumber++
 
-        // 1. Detectar corazón y modo
-        val heart = heartDetector.detect(bitmap)
+        // 1. Detectar corazón (con ROI) y arena (con caché)
+        val heart = heartDetector.detect(bitmap, useRoi = true)
         val arena = arenaDetector.detect(bitmap)
         val heartMode = modeDetector.detect(heart, arena)
 
-        // 2. Detectar peligros visuales (huesos y blasters)
-        val bones = boneDetector.detect(bitmap)
-        val blasters = blasterDetector.detect(bitmap)
+        // 2. Detectar peligros visuales (huesos y blasters) solo en ROI de arena
+        val bones = boneDetector.detect(bitmap, arena)
+        val blasters = blasterDetector.detect(bitmap, arena)
 
         // 3. Convertir a lista plana de Danger para el tracker
         val rawDangers = bones.map { b ->
@@ -135,10 +148,13 @@ class DangerDetector(
         heartDetector.greenMax = newCalibration.heartGreenMax
         heartDetector.blueMax = newCalibration.heartBlueMax
         heartDetector.minPixels = newCalibration.heartMinPixels
+        heartDetector.setRoiRadius(newCalibration.roiRadius)
 
         arenaDetector.edgeThreshold = newCalibration.arenaEdgeThreshold
         arenaDetector.minWidth = newCalibration.arenaMinWidth
         arenaDetector.minHeight = newCalibration.arenaMinHeight
+        arenaDetector.recheckInterval = newCalibration.arenaRecheckInterval
+        arenaDetector.minConfidenceToKeep = newCalibration.minArenaConfidence
 
         boneDetector.brightThreshold = newCalibration.boneBrightThreshold
         boneDetector.minLength = newCalibration.boneMinLength

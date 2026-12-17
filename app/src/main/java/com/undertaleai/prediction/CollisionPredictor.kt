@@ -46,7 +46,7 @@ class CollisionPredictor {
     companion object {
         const val HEART_RADIUS = 6f
         const val HAZARD_RADIUS = 6f
-        const val HORIZON_FRAMES = 60
+        @JvmStatic var HORIZON_FRAMES: Int = 60
         const val URGENCY_IMPACT_WEIGHT = 0.7f
         const val URGENCY_DISTANCE_WEIGHT = 0.3f
     }

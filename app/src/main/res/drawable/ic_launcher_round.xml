@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Fondo circular -->
+    <path
+        android:fillColor="@color/undertale_bg"
+        android:pathData="M54,54m-54,0a54,54 0,1 1,108 0a54,54 0,1 1,-108 0"/>
+
+    <!-- Corazón pixelado estilo Undertale (16x16 escalado) -->
+    <path
+        android:fillColor="@color/undertale_primary"
+        android:pathData="M54,18.75
+            L61.125,11.25 L68.25,18.75 L75.375,11.25 L82.5,18.75 L90.375,26.25
+            L75.375,41.25 L90.375,56.25 L82.5,63.75 L75.375,56.25 L68.25,63.75 L61.125,56.25
+            L54,63.75 L46.875,56.25 L39.75,63.75 L31.875,56.25 L46.875,41.25 L31.875,26.25
+            L39.75,18.75 L46.875,11.25 L54,18.75 Z"/>
+
+    <!-- Brillo superior (determinación) -->
+    <path
+        android:fillColor="#FFFFFF33"
+        android:pathData="M54,22.5 L59.625,16.875 L65.25,22.5 L70.875,16.875 L76.5,22.5 L81.375,28.125
+            L68.25,41.25 L81.375,54.375 L76.5,60 L70.875,54.375 L65.25,60 L59.625,54.375
+            L54,60 L48.375,54.375 L42.75,60 L37.125,54.375 L31.5,60 L26.625,54.375 L21,48.125
+            L27.375,41.25 L19.125,28.125 L24,22.5 L29.625,16.875 L35.25,22.5 L42.375,16.875 L48,22.5 Z"/>
+
+    <!-- Borde dorado -->
+    <path
+        android:strokeColor="@color/undertale_accent"
+        android:strokeWidth="2"
+        android:pathData="M54,18.75
+            L61.125,11.25 L68.25,18.75 L75.375,11.25 L82.5,18.75 L90.375,26.25
+            L75.375,41.25 L90.375,56.25 L82.5,63.75 L75.375,56.25 L68.25,63.75 L61.125,56.25
+            L54,63.75 L46.875,56.25 L39.75,63.75 L31.875,56.25 L46.875,41.25 L31.875,26.25
+            L39.75,18.75 L46.875,11.25 L54,18.75 Z"/>
+</vector>

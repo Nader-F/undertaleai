@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.UndertaleAI" parent="android:Theme.Material.NoActionBar" />
+    <!-- Tema base oscuro (por defecto) - usa tema de plataforma Material -->
+    <style name="Theme.UndertaleAI" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/undertale_primary</item>
+        <item name="android:colorPrimaryDark">@color/undertale_primary_variant</item>
+        <item name="android:colorAccent">@color/undertale_secondary</item>
+        <item name="android:windowBackground">@color/undertale_bg</item>
+        <item name="android:statusBarColor">@color/undertale_surface</item>
+        <item name="android:navigationBarColor">@color/undertale_bg</item>
+    </style>
+
+    <!-- Tema claro (para accesibilidad / preferencia del usuario) -->
+    <style name="Theme.UndertaleAI.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/undertale_primary_light</item>
+        <item name="android:colorPrimaryDark">@color/undertale_primary_light</item>
+        <item name="android:colorAccent">@color/undertale_secondary_light</item>
+        <item name="android:windowBackground">@color/undertale_bg_light</item>
+        <item name="android:statusBarColor">@color/undertale_surface_light</item>
+        <item name="android:navigationBarColor">@color/undertale_bg_light</item>
+    </style>
 </resources>

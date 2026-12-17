@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Undertale-inspired palette - Dark theme -->
+    <color name="undertale_bg">#1a1a2e</color>
+    <color name="undertale_surface">#16213e</color>
+    <color name="undertale_surface_variant">#0f3460</color>
+    <color name="undertale_primary">#e94560</color>
+    <color name="undertale_primary_variant">#ff6b6b</color>
+    <color name="undertale_secondary">#00d9ff</color>
+    <color name="undertale_accent">#ffbe0b</color>
+    <color name="undertale_text">#ffffff</color>
+    <color name="undertale_text_secondary">#a0a0b0</color>
+    <color name="undertale_border">#2d2d44</color>
+    <color name="undertale_success">#00ff88</color>
+    <color name="undertale_warning">#ffbe0b</color>
+    <color name="undertale_error">#ff3366</color>
+
+    <!-- Light theme (for accessibility) -->
+    <color name="undertale_bg_light">#f0f0f5</color>
+    <color name="undertale_surface_light">#ffffff</color>
+    <color name="undertale_surface_variant_light">#e0e0eb</color>
+    <color name="undertale_primary_light">#c0392b</color>
+    <color name="undertale_secondary_light">#0099cc</color>
+    <color name="undertale_accent_light">#cc9900</color>
+    <color name="undertale_text_light">#1a1a2e</color>
+    <color name="undertale_text_secondary_light">#505060</color>
+    <color name="undertale_border_light">#c0c0d0</color>
+    <color name="undertale_success_light">#00aa55</color>
+    <color name="undertale_warning_light">#cc9900</color>
+    <color name="undertale_error_light">#cc0033</color>
+</resources>

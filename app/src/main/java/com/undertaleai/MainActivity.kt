@@ -22,8 +22,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.undertaleai.ai.UndertaleAgent
+import com.undertaleai.settings.SettingsViewModel
+import com.undertaleai.ui.SettingsScreen
+import com.undertaleai.ui.Icons
 import com.undertaleai.capture.CaptureFrame
 import com.undertaleai.capture.ScreenCaptureService
+import com.undertaleai.control.GameController
 import com.undertaleai.vision.HeartDetector
 
 class MainActivity : ComponentActivity() {
@@ -76,10 +82,17 @@ class MainActivity : ComponentActivity() {
         var frames by remember { mutableStateOf(0L) }
         var heart by remember { mutableStateOf<HeartDetector.Detection?>(null) }
         var events by remember { mutableStateOf(listOf<String>()) }
+        var agentOutput by remember { mutableStateOf<UndertaleAgent.AgentOutput?>(null) }
+        var controlAvailable by remember { mutableStateOf(false) }
+        var showSettings by remember { mutableStateOf(false) }
+
+        val settingsViewModel: SettingsViewModel = viewModel()
 
         fun log(msg: String) {
             events = (events + msg).takeLast(50)
         }
+
+        val agent = remember { UndertaleAgent(gameController = GameController()) }
 
         DisposableEffect(Unit) {
             val listener = object : ScreenCaptureService.Listener {
@@ -89,6 +102,13 @@ class MainActivity : ComponentActivity() {
                     latency = ScreenCaptureService.instance?.lastLatencyMs ?: 0.0
                     frames = ScreenCaptureService.instance?.frameCount ?: 0
                     heart = heartDetector.detect(frame.bitmap)
+
+                    // Procesar frame con el agente en modo JUGAR
+                    if (mode == Mode.JUGAR && connected) {
+                        val output = agent.processFrame(frame)
+                        agentOutput = output
+                        controlAvailable = agent.isControlAvailable()
+                    }
                 }
                 override fun onCaptureStopped() {
                     connected = false
@@ -99,43 +119,57 @@ class MainActivity : ComponentActivity() {
             onDispose { ScreenCaptureService.removeListener(listener) }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-        ) {
-            Text("UNDERTALE AI", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("Agente autónomo · Android 16 · sin root", fontSize = 12.sp, color = Color.Gray)
-            Spacer(Modifier.height(8.dp))
-
-            ModeSelector(mode) { mode = it }
-            Spacer(Modifier.height(8.dp))
-
-            StatusRow(connected, fps, latency, frames)
-            Spacer(Modifier.height(8.dp))
-
-            Button(
-                onClick = {
-                    if (!connected) {
-                        captureLauncher.launch(projectionManager.createScreenCaptureIntent())
-                        connected = true
-                        log("Permiso de captura solicitado")
-                    } else {
-                        connected = false
-                        log("Captura pausada (manual)")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
+        if (showSettings) {
+            SettingsScreen(onBack = { showSettings = false }, viewModel = settingsViewModel)
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
             ) {
-                Text(if (connected) "Detener captura" else "Iniciar captura")
+                TopAppBar(
+                    title = { Text("UNDERTALE AI") },
+                    actions = {
+                        IconButton(onClick = { showSettings = true }) {
+                            Icon(Icons.Default.Settings, contentDescription = "Configuración")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
+                )
+                Text("Agente autónomo · Android 16 · sin root", fontSize = 12.sp, color = Color.Gray)
+                Spacer(Modifier.height(8.dp))
+
+                ModeSelector(mode) { mode = it }
+                Spacer(Modifier.height(8.dp))
+
+                StatusRow(connected, fps, latency, frames)
+                Spacer(Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        if (!connected) {
+                            captureLauncher.launch(projectionManager.createScreenCaptureIntent())
+                            connected = true
+                            log("Permiso de captura solicitado")
+                        } else {
+                            connected = false
+                            log("Captura pausada (manual)")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (connected) "Detener captura" else "Iniciar captura")
+                }
+
+                Spacer(Modifier.height(12.dp))
+                CapturePreview(lastFrame, heart)
+                Spacer(Modifier.height(12.dp))
+
+                ModePanel(mode, heart, events, agentOutput, controlAvailable)
             }
-
-            Spacer(Modifier.height(12.dp))
-            CapturePreview(lastFrame, heart)
-            Spacer(Modifier.height(12.dp))
-
-            ModePanel(mode, heart, events)
         }
     }
 
@@ -201,12 +235,34 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun ModePanel(mode: Mode, heart: HeartDetector.Detection?, events: List<String>) {
+    private fun ModePanel(
+        mode: Mode,
+        heart: HeartDetector.Detection?,
+        events: List<String>,
+        agentOutput: UndertaleAgent.AgentOutput?,
+        controlAvailable: Boolean
+    ) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(mode.label, fontWeight = FontWeight.Bold)
                 when (mode) {
-                    Mode.JUGAR -> Text("La IA observa y controla el juego. (Controlador en construcción)")
+                    Mode.JUGAR -> {
+                        Text(
+                            "La IA observa y controla el juego.",
+                            color = if (controlAvailable) Color(0xFF2E7D32) else Color(0xFFD32F2F)
+                        )
+                        agentOutput?.let { out ->
+                            Column(modifier = Modifier.padding(top = 4.dp)) {
+                                Text("Acción: ${out.directionName}  (frame ${out.frameNumber})", fontWeight = FontWeight.Bold)
+                                Text("Corazón: (%.0f, %.0f)  Modo: %s (%.0f%%)"
+                                    .format(out.heartX, out.heartY, out.heartMode?.name ?: "UNKNOWN", out.heartModeConfidence * 100))
+                                Text("Peligros rastreados: ${out.trackedDangers.size}  Zonas seguras: ${out.safeZones.size}")
+                                out.experienceSuggestion?.let {
+                                    Text("Sugerencia (experiencia): $it  (exps: ${out.similarExperiences})", color = Color(0xFF6A1B9A))
+                                }
+                            }
+                        }
+                    }
                     Mode.APRENDER -> Text("Modo aprendizaje: registra tus acciones. (En construcción)")
                     Mode.ENTRENAR -> Text("Modo entrenamiento: aprende de experiencias. (En construcción)")
                 }
