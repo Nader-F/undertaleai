@@ -15,7 +15,7 @@ android {
         versionName = "2.0-AI-Tablet"
 
         ndk {
-            abiFilters += listOf("armeabi-v7a")
+            abiFilters.add("armeabi-v7a")
         }
 
         externalNativeBuild {
