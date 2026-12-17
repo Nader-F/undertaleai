@@ -5,7 +5,11 @@ import com.undertaleai.capture.CaptureFrame
 import com.undertaleai.control.GameController
 import com.undertaleai.game.*
 import com.undertaleai.prediction.CollisionPredictor
-import com.undertaleai.vision.*
+import com.undertaleai.vision.HeartDetector
+import com.undertaleai.vision.ArenaDetector
+import com.undertaleai.vision.BoneDetector
+import com.undertaleai.vision.GasterBlasterDetector
+import com.undertaleai.vision.HeartModeDetector
 import com.undertaleai.vision.tracking.ObjectTracker
 
 /**
@@ -98,7 +102,7 @@ class UndertaleAdapter : GameAdapter {
 
     private class UndertaleObserver : GameObserver {
         override fun observe(frame: CaptureFrame): GameObservation {
-            val result = UndertaleAdapter.detectAll(frame.bitmap, frame.captureTimeNanos, frame.frameNumber)
+            val result = detectAll(frame.bitmap, frame.captureTimeNanos, 0)
             return GameObservation(
                 frame = frame,
                 playerState = result.player,
@@ -112,7 +116,7 @@ class UndertaleAdapter : GameAdapter {
 
     private class UndertaleDetector : GameDetector {
         override fun detect(bitmap: Bitmap): DetectionResult {
-            val result = UndertaleAdapter.detectAll(bitmap, System.currentTimeMillis() * 1_000_000, 0)
+            val result = detectAll(bitmap, System.currentTimeMillis() * 1_000_000, 0)
             return DetectionResult(
                 dangers = result.dangers,
                 player = result.player,
@@ -201,16 +205,16 @@ class UndertaleAdapter : GameAdapter {
         val blasters = blasterDetector.detect(bitmap, arena)
 
         val allDangers = bones.map { b ->
-            Danger(b.x, b.y, DangerType.PROJECTILE, b.confidence, 0f, 0f, b.width)
+            com.undertaleai.game.Danger(b.x, b.y, com.undertaleai.game.DangerType.PROJECTILE, b.confidence, 0f, 0f, b.width)
         } + blasters.map { b ->
-            Danger(b.x, b.y, DangerType.PROJECTILE, b.confidence, 0f, 0f, b.width)
+            com.undertaleai.game.Danger(b.x, b.y, com.undertaleai.game.DangerType.PROJECTILE, b.confidence, 0f, 0f, b.width)
         }
 
         val playerState = heart?.let { h ->
             PlayerState(
                 x = h.x,
                 y = h.y,
-                mode = heartModeDetection?.mode,
+                mode = null,
                 confidence = h.confidence
             )
         }
@@ -221,7 +225,7 @@ class UndertaleAdapter : GameAdapter {
             arena = arena?.let { a ->
                 Arena(a.left.toFloat(), a.top.toFloat(), a.right.toFloat(), a.bottom.toFloat(), a.confidence)
             },
-            heartMode = heartModeDetection?.mode
+            heartMode = null
         )
     }
 }

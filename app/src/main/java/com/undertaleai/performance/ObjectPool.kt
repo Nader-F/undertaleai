@@ -11,7 +11,7 @@ class ObjectPool<T>(
     private val factory: () -> T,
     private val reset: (T) -> Unit = {},
     initialSize: Int = 0,
-    maxSize: Int = 1000
+    val maxSize: Int = 1000
 ) {
     private val available = ConcurrentLinkedQueue<T>()
     private val inUse = AtomicInteger(0)

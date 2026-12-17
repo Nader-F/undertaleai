@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
                     title = { Text("UNDERTALE AI") },
                     actions = {
                         IconButton(onClick = { showSettings = true }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Configuración")
+                            Icon(Icons.Settings, contentDescription = "Configuración")
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

@@ -2,6 +2,11 @@ package com.undertaleai.agent.local
 
 import com.undertaleai.game.GameAdapter
 import com.undertaleai.game.GameProfile
+import com.undertaleai.game.GameMode
+import com.undertaleai.game.DetectionMethod
+import com.undertaleai.game.ControlScheme
+import com.undertaleai.game.DetectionConfig
+import com.undertaleai.game.ControlConfig
 
 /**
  * Capacidades del agente de código local.
