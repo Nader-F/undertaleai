@@ -38,34 +38,14 @@ object PerformanceProfiles {
 
         // 1. Actualizar configuración en DataStore
         repository.update { state ->
-            SettingsState(
+            state.copy(
                 captureFps = settings.captureFps,
                 captureResolution = settings.captureResolution,
                 imageQuality = settings.imageQuality,
                 cpuThrottle = profile,
                 maxMemoryMb = settings.maxMemoryMb,
                 reasoningSpeed = settings.reasoningSpeed,
-                memoryBudgetMb = settings.memoryBudgetMb,
-                selectedGameId = state.selectedGameId,
-                gameProfile = state.gameProfile,
-                detectionMethod = state.detectionMethod,
-                controlScheme = state.controlScheme,
-                autoLearning = state.autoLearning,
-                persistentMemory = state.persistentMemory,
-                saveFrequency = state.saveFrequency,
-                experienceRetentionDays = state.experienceRetentionDays,
-                webResearchEnabled = state.webResearchEnabled,
-                dataLimitMbPerDay = state.dataLimitMbPerDay,
-                allowedDomains = state.allowedDomains,
-                wifiOnly = state.wifiOnly,
-                grantedPermissions = state.grantedPermissions,
-                showFpsOverlay = state.showFpsOverlay,
-                showLatencyOverlay = state.showLatencyOverlay,
-                logLevel = state.logLevel,
-                moduleStatus = state.moduleStatus,
-                activeModel = state.activeModel,
-                contextSize = state.contextSize,
-                horizonFrames = state.horizonFrames
+                memoryBudgetMb = settings.memoryBudgetMb
             )
         }
     }

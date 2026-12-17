@@ -101,7 +101,7 @@ class UndertaleAdapter : GameAdapter {
 
     // ==================== IMPLEMENTACIONES INTERNAS ====================
 
-    private class UndertaleObserver : GameObserver {
+    private inner class UndertaleObserver : GameObserver {
         override fun observe(frame: CaptureFrame): GameObservation {
             val result = detectAll(frame.bitmap, frame.captureTimeNanos, 0)
             return GameObservation(
@@ -115,7 +115,7 @@ class UndertaleAdapter : GameAdapter {
         }
     }
 
-    private class UndertaleDetector : GameDetector {
+    private inner class UndertaleDetector : GameDetector {
         override fun detect(bitmap: Bitmap): DetectionResult {
             val result = detectAll(bitmap, System.currentTimeMillis() * 1_000_000, 0)
             return DetectionResult(
