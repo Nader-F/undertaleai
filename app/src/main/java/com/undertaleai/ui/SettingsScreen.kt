@@ -1,11 +1,13 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.undertaleai.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,15 +19,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.collectAsState
 import com.undertaleai.settings.CpuThrottle
 import com.undertaleai.settings.DetectionMethod
 import com.undertaleai.settings.LogLevel
@@ -50,24 +49,13 @@ import com.undertaleai.settings.SettingsViewModel
 import com.undertaleai.settings.ControlScheme
 import androidx.compose.material.icons.filled.ArrowBack as IconArrowBack
 import androidx.compose.material.icons.filled.Restore as IconRestore
-import androidx.compose.material.icons.filled.PlayArrow as IconPlayArrow
+import androidx.compose.material.icons.filled.Speed as IconSpeed
+import androidx.compose.material.icons.filled.Psychology as IconPsychology
+import androidx.compose.material.icons.filled.SportsEsports as IconSportsEsports
 import androidx.compose.material.icons.filled.School as IconSchool
 import androidx.compose.material.icons.filled.Public as IconPublic
 import androidx.compose.material.icons.filled.Security as IconSecurity
 import androidx.compose.material.icons.filled.BugReport as IconBugReport
-import androidx.compose.material.icons.filled.Speed as IconSpeed
-import androidx.compose.material.icons.filled.Psychology as IconPsychology
-import androidx.compose.material.icons.filled.SportsEsports as IconSportsEsports
-import androidx.compose.material.icons.filled.Download as IconDownload
-import androidx.compose.material.icons.filled.Info as IconInfo
-import androidx.compose.material.icons.filled.CheckCircle as IconCheckCircle
-import androidx.compose.material.icons.filled.Warning as IconWarning
-import androidx.compose.material.icons.filled.Error as IconError
-import androidx.compose.material.icons.filled.Memory as IconMemory
-import androidx.compose.material.icons.filled.Storage as IconStorage
-import androidx.compose.material.icons.filled.Wifi as IconWifi
-import androidx.compose.material.icons.filled.Language as IconLanguage
-import androidx.compose.material.icons.filled.Build as IconBuild
 import androidx.compose.material.icons.filled.Settings as IconSettings
 import androidx.compose.material.icons.filled.ArrowDropDown as IconArrowDropDown
 
@@ -81,17 +69,6 @@ object Icons {
     val BugReport = IconBugReport
     val ArrowBack = IconArrowBack
     val Restore = IconRestore
-    val PlayArrow = IconPlayArrow
-    val Download = IconDownload
-    val Info = IconInfo
-    val CheckCircle = IconCheckCircle
-    val Warning = IconWarning
-    val Error = IconError
-    val Memory = IconMemory
-    val Storage = IconStorage
-    val Wifi = IconWifi
-    val Language = IconLanguage
-    val Build = IconBuild
     val Settings = IconSettings
     val ArrowDropDown = IconArrowDropDown
 }
@@ -131,7 +108,7 @@ fun SettingsScreen(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                containerColor = MaterialTheme.colorScheme.surface
             )
         )
 
@@ -143,7 +120,7 @@ fun SettingsScreen(
                 3 -> LearningSettingsPanel(settings, viewModel)
                 4 -> InternetSettingsPanel(settings, viewModel)
                 5 -> PrivacySettingsPanel(settings, viewModel)
-                6 -> DiagnosticsSettingsPanel(settings, viewModel)
+                else -> DiagnosticsSettingsPanel(settings, viewModel)
             }
         }
     }
@@ -156,7 +133,7 @@ fun PerformanceSettingsPanel(
     settings: SettingsState,
     viewModel: SettingsViewModel
 ) {
-    androidx.compose.foundation.layout.Column(
+    Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
@@ -184,7 +161,7 @@ fun PerformanceSettingsPanel(
                         value = when (settings.captureResolution) {
                             Resolution.HD720 -> 1f
                             Resolution.HD1080 -> 2f
-                            Resolution.CUSTOM -> 3f
+                            else -> 3f
                         },
                         onValueChange = { },
                         valueRange = 1f..3f,
@@ -218,7 +195,7 @@ fun PerformanceSettingsPanel(
                         value = when (settings.cpuThrottle) {
                             CpuThrottle.POWER_SAVE -> 0f
                             CpuThrottle.BALANCED -> 1f
-                            CpuThrottle.PERFORMANCE -> 2f
+                            else -> 2f
                         },
                         onValueChange = { },
                         valueRange = 0f..2f,
@@ -280,7 +257,7 @@ fun AiSettingsPanel(
                         value = when (settings.reasoningSpeed) {
                             ReasoningSpeed.FAST -> 0f
                             ReasoningSpeed.BALANCED -> 1f
-                            ReasoningSpeed.DEEP -> 2f
+                            else -> 2f
                         },
                         onValueChange = { },
                         valueRange = 0f..2f,
@@ -310,7 +287,7 @@ fun GameSettingsPanel(
                 label = "Juego seleccionado",
                 description = "ID del juego actualmente seleccionado",
                 control = {
-                    TextField(
+                    androidx.compose.material3.TextField(
                         value = settings.selectedGameId,
                         onValueChange = { viewModel.setSelectedGameId(it) },
                         modifier = Modifier.fillMaxWidth()
@@ -480,7 +457,7 @@ fun DiagnosticsSettingsPanel(
                             LogLevel.DEBUG -> 0f
                             LogLevel.INFO -> 1f
                             LogLevel.WARN -> 2f
-                            LogLevel.ERROR -> 3f
+                            else -> 3f
                         },
                         onValueChange = { },
                         valueRange = 0f..3f,
@@ -512,7 +489,7 @@ fun SettingRow(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -553,7 +530,7 @@ fun ModuleStatusRow(name: String, status: ModuleStatus) {
                 shape = RoundedCornerShape(4.dp),
                 color = color
             )
-            androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(8.dp))
             Text(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = color)
         }
     }

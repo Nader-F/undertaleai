@@ -37,8 +37,8 @@ object PerformanceProfiles {
         }
 
         // 1. Actualizar configuración en DataStore
-        repository.update { state ->
-            state.copy(
+        repository.update {
+            copy(
                 captureFps = settings.captureFps,
                 captureResolution = settings.captureResolution,
                 imageQuality = settings.imageQuality,

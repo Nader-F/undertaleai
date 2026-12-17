@@ -1,8 +1,12 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.undertaleai.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,57 +79,73 @@ fun MainScreen(
                     actions = {
                         IconButton(onClick = { showSettings = true }) {
                             Icon(
-                                imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                                imageVector = Icons.Settings,
                                 contentDescription = "Configuración"
                             )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = MaterialTheme.colorScheme.surface
                     )
                 )
             }
         }
-    ) {
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Text("Agente autónomo · Android 16 · sin root", fontSize = 12.sp, color = Color.Gray)
 
-            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-            Text("Modo: ${when (selectedTab) { 0 -> "JUGAR", 1 -> "APRENDER", 2 -> "ENTRENAR" }}",
-                fontWeight = FontWeight.Bold)
+            Text(
+                "Modo: " + when (selectedTab) {
+                    0 -> "JUGAR"
+                    1 -> "APRENDER"
+                    else -> "ENTRENAR"
+                },
+                fontWeight = FontWeight.Bold
+            )
 
-            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-            Text("Conectado: $connected  FPS: $fps  Latencia: ${latency.toString()}ms  Frames: $frames",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Conectado: $connected  FPS: $fps  Latencia: ${latency.toString()}ms  Frames: $frames",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-            Text("Corazón: ${if (heart != null) "${heart?.x?.toInt()}, ${heart?.y?.toInt()}" else "No detectado"}",
-                fontSize = 12.sp, color = if (heart != null) Color.Green else Color.Gray)
+            Text(
+                "Corazón: " + if (heart != null) "${heart?.x?.toInt()}, ${heart?.y?.toInt()}" else "No detectado",
+                fontSize = 12.sp,
+                color = if (heart != null) Color.Green else Color.Gray
+            )
 
-            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-            Text("Acciones rastreadas: ${agentOutput?.trackedDangers?.size ?: 0}  Zonas seguras: ${agentOutput?.safeZones?.size ?: 0}",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Acciones rastreadas: ${agentOutput?.trackedDangers?.size ?: 0}  Zonas seguras: ${agentOutput?.safeZones?.size ?: 0}",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-            androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
 
             Text("Registro de eventos", fontWeight = FontWeight.Bold, fontSize = 12.sp)
             events.takeLast(8).forEach {
                 Text(it, fontSize = 11.sp, color = Color.Gray)
             }
 
-            androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
 
             if (showSettings) {
-                com.undertaleai.ui.SettingsScreen(onBack = { showSettings = false }, viewModel = settingsViewModel)
+                SettingsScreen(onBack = { showSettings = false }, viewModel = settingsViewModel)
             }
         }
     }
