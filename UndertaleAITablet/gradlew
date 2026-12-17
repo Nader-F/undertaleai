@@ -1,0 +1,4 @@
+#!/bin/sh
+# Gradle wrapper for UndertaleAITablet
+export GRADLE_USER_HOME="$(pwd)/.gradle-home"
+exec java -classpath "$(pwd)/gradle/wrapper/gradle-wrapper.jar" org.gradle.wrapper.GradleWrapperMain "$@"
